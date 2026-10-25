@@ -5,6 +5,12 @@ description: "Maintain a persistent research knowledge layer from existing analy
 
 # Research Vault Knowledge Maintainer
 
+## 目录职责
+
+先从 `02vault` 索引与精读主稿建立论文集合，再按需核对原文、维护派生知识。`04resources` 只保存资源导航、当前未验证方案和每项目一份复现摘要；这些材料不能替代论文证据或计入论文覆盖。
+
+选择输出位置前遵循共享的[目录职责与迁移规则](../research-vault-ingest-orchestrator/references/system-architecture.md)：`04resources` 仅保留按需的辅助文档，不存 PDF、快照、脚本、原始日志或维护审计。
+
 Maintain a small, evidence-traceable Markdown knowledge layer. Treat it as navigation and persistent synthesis, never as primary evidence.
 
 ## Workspace resolution
@@ -159,5 +165,5 @@ Separate an **Evidence-backed Gap**—explicitly limited to what current Vault c
 
 ## Query routing
 
-- For broad synthesis, trends, disputes, or research directions: Knowledge Index -> relevant Knowledge Pages -> supporting Notes -> selective Fulltexts.
+- For broad synthesis, trends, disputes, or research directions: `02vault` indexes and Analytical Notes -> optional relevant Knowledge Pages -> source-linked Notes and selective Fulltexts. Knowledge helps organize papers already located through their Notes; it does not replace the primary reading layer.
 - For a paper-specific definition, quotation, method, or result: Analytical Note -> linked Fulltext. Do not route it through Knowledge first.

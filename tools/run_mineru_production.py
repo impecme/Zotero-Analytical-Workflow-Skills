@@ -39,6 +39,7 @@ def main() -> int:
     args = parser.parse_args()
     source = args.input.expanduser().resolve()
     settings = load_config(args.config)
+    vault = configured_path("vault_root", settings)
     archive_root = configured_path("archive_root", settings)
     if args.output:
         output = args.output.expanduser().resolve()
@@ -51,6 +52,8 @@ def main() -> int:
         parser.error(f"input must be an existing PDF: {source}")
     if executable is None or not executable.is_file():
         parser.error("MinerU executable not found; set --mineru, MINERU_EXECUTABLE or paths.mineru_executable")
+    if vault is not None and (output.is_relative_to(vault) or vault.is_relative_to(output)):
+        parser.error("staging output must be separate from the formal Vault")
     if output.exists():
         parser.error(f"output already exists; refusing to overwrite: {output}")
     if args.timeout <= 0:

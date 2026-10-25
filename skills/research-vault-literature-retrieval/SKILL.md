@@ -5,6 +5,12 @@ description: "ResearchVault 文献知识问题的默认检索技能。先从当�
 
 # Research Vault Literature Retrieval
 
+## 目录职责
+
+普通文献问题（含综述和研究方向）先从 `02vault` 索引与精读主稿定位论文，再按需借助 Knowledge 与原文。`04resources` 的资源、方案、复现摘要不进入普通文献索引或论文计数；用户明确指定的资源问题按其实际资源身份处理。
+
+`04resources` 仅保留按需的辅助文档，不存 PDF、快照、脚本、原始日志或维护审计。完整工作流另有可选的[目录职责与迁移说明](https://github.com/impecme/Zotero-Analytical-Workflow-Skills/blob/main/skills/research-vault-ingest-orchestrator/references/system-architecture.md)；独立使用本检索技能无需安装其他技能。
+
 ## 核心定位
 
 本技能固定执行：
@@ -84,7 +90,7 @@ Analytical Notes 负责定位和理解论文；MinerU Fulltext 负责补充、�
 
 Keep NOTE-FIRST RETRIEVAL. The active Vault's Knowledge area is an optional derived-synthesis routing layer for concepts, methods, relationships, controversies, and research-direction/gap questions. It never replaces the Analytical Note or original-text evidence chain.
 
-Classify each question with [references/retrieval-routing.md](references/retrieval-routing.md) before retrieval. For paper-specific and exact-source questions, begin directly with the Analytical Note. For broad synthesis, start from Knowledge only to identify the relevant claims/pages, then return to their supporting Notes; use targeted Fulltext only for the precise point that needs verification.
+Classify each question with [references/retrieval-routing.md](references/retrieval-routing.md) before retrieval. Begin both paper-specific questions and broad synthesis with `02vault` indexes and actual Analytical Notes. After locating papers, consult relevant Knowledge pages when useful for relationships, vocabulary and synthesis; ground their claims in the supporting Notes and use targeted Fulltext for precise points that need verification.
 
 Knowledge-assisted routing does not authorize a default fulltext-wide scan, raw-key-heavy user output, or treating a Knowledge sentence as an original-paper conclusion.
 
@@ -232,7 +238,7 @@ VERIFY THE SOURCE.
 
 以下问题必须按 paper-level candidate pool 处理：文献综述、已有研究发现、共识与争议、指标方向比较、方法比较、研究缺口、直接/间接/中介效应。
 
-1. **Topic discovery**：Knowledge Notes 只负责导航同义词、指标、方法和候选研究；正式候选必须回到 `scope=papers` 的 Analytical Note 结果。
+1. **Topic discovery**：先检索 `02vault` 索引和 Analytical Notes，建立 `scope=papers` 的正式候选；随后可用 Knowledge Notes 补充同义词、指标和关系，新增候选仍需解析到真实精读主稿。`04resources` 中的资源、方案与复现摘要不进入论文候选计数。
 2. **Candidate collection**：为每个语义主题维护候选池，并跨所有 query 合并。优先使用 Gateway 返回的 `paper_id`，必要时依次使用 `zotero_key`、DOI、唯一规范化标题作为去重身份。Analytical Note、Fulltext 和 Knowledge Note 的文件命中不得直接当作论文数；同一论文多次命中只能计 1 篇。
 3. **Per-query accounting**：每次 Search 都记录 `query`、`raw_hits`、`unique_papers_this_query`、`new_unique_papers`、`master_unique_papers`、`page`、`has_more` 和 `next_page`。Gateway 的 `total_unique_papers` 是该 query 跨页的总数，不是跨 query 的候选池总数；跨 query 的池必须由模型继续合并。
 4. **Pagination and coverage**：使用 `scope=papers` 和 `page_size=30`（旧客户端可用 `top_k=30`）。只要 `has_more=true` 且候选池未达到最低覆盖，就必须请求 `next_page`；不能把当前页、文件数或核验数当作论文数。综述候选池最低目标为 15 篇，默认目标为 20 篇，一般覆盖范围为 20–30 篇。

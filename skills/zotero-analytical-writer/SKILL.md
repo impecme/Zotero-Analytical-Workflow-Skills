@@ -5,6 +5,12 @@ description: "使用 Zotero metadata、批注和可访问的全文证据，按�
 
 # Zotero Analytical Writer
 
+## 目录职责
+
+每个 `zotero_key` 只维护一份 `02vault` 精读主稿，重读与补充原位更新，不另建日期版、Paper Card 或 `04resources` 精读副本。Zotero 受管原生子笔记是该主稿的单向阅读镜像。
+
+选择输出位置前遵循共享的[目录职责与迁移规则](../research-vault-ingest-orchestrator/references/system-architecture.md)：`04resources` 仅保留按需的辅助文档，不存 PDF、快照、脚本、原始日志或维护审计。
+
 ## Canonical template
 
 Resolve `vault_root` from the user-specified Vault or the current agent workspace that contains the target Note. For every Note creation or content update, first read the current Vault's own 精读模板 when it exists. Otherwise use the bundled fallback at `../../templates/论文精读模板.md`. The selected template is the structural authority for this task. Start a new Note from it; update an existing Note in place rather than introducing a parallel structure. All output paths must be real paths relative to `vault_root`, never machine-specific examples.

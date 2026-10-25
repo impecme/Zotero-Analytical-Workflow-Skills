@@ -5,6 +5,12 @@ description: "将当前环境可访问的 Zotero PDF 或已提供的转换结果
 
 # Zotero Fulltext Archiver
 
+## 目录职责
+
+为 `02vault` 精读主稿保留可追溯原文：正式全文、图片及确需另存的 PDF 归 `03fulltext`，转换暂存与诊断材料归 Vault 外工作目录，均不写入 `04resources`。不因整理目录重复复制已有 Zotero 原件；旧链接附件迁移须核验身份、哈希并修复附件路径。
+
+选择输出位置前遵循共享的[目录职责与迁移规则](../research-vault-ingest-orchestrator/references/system-architecture.md)：`04resources` 仅保留按需的辅助文档，不存 PDF、快照、脚本、原始日志或维护审计。
+
 ## 职责边界
 
 执行：`可访问的 Zotero PDF → 可用的 PDF 文本转换 → Fulltext Markdown → 图片整理 → metadata → Note 关联 → 校验`。

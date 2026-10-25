@@ -5,6 +5,12 @@ description: "根据 Zotero Item Key 或标题，从当前 agent 可访问的 Zo
 
 # Zotero Data Fetcher
 
+## 目录职责
+
+原始材料用于支持 `02vault` 的唯一精读主稿；提取缓冲区、下载暂存和身份核验中间文件放在 Vault 外工作目录，不写入 `04resources`。原 Zotero 附件保持只读，本技能不迁移附件。
+
+选择输出位置前遵循共享的[目录职责与迁移规则](../research-vault-ingest-orchestrator/references/system-architecture.md)：`04resources` 仅保留按需的辅助文档，不存 PDF、快照、脚本、原始日志或维护审计。
+
 ## 职责
 
 只负责核实 Zotero 条目与 PDF 附件身份，并提取可访问的原始材料；不负责 MinerU 转换、中文分析笔记或用户检索。

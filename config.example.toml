@@ -3,4 +3,6 @@
 vault_root = ""
 zotero_data_dir = ""
 mineru_executable = ""
+# Conversion staging outside vault_root, e.g. E:/ResearchWork/mineru.
+# Never use 04resources or another directory inside the formal Vault.
 archive_root = ""

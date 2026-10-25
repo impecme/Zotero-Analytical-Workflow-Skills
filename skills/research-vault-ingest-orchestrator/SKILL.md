@@ -5,6 +5,12 @@ description: "Orchestrate the verified ResearchVault single-paper ingest workflo
 
 # ResearchVault Ingest Orchestrator
 
+## 目录职责
+
+以 `02vault` 中按 `zotero_key` 唯一识别的精读主稿为核心；正常入库或重读只更新该主稿，不在 `04resources` 新建副本或批次报告。非论文资源不进入论文入库完成度统计，不为其生成论文全文或精读空壳。
+
+选择输出位置前遵循共享的[目录职责与迁移规则](references/system-architecture.md)：`04resources` 仅保留按需的辅助文档，不存 PDF、快照、脚本、原始日志或维护审计。
+
 ## Purpose and boundary
 
 This is the production control plane for a **specified** paper. It orchestrates existing specialist Skills; it does not reimplement Zotero extraction, MinerU conversion, Analytical Note writing, Knowledge synthesis, or retrieval.

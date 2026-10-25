@@ -6,7 +6,7 @@ A portable set of agent Skills and local tools for the workflow:
 Zotero → MinerU Fulltext → Analytical Notes → Knowledge → Literature Retrieval
 ```
 
-The repository is the canonical source for the complete workflow and for the Literature Retrieval Skill. New Vault content uses one layout: `01knowledge/`, `02vault/`, `03fulltext/`, and `模板/`. No tool requires the author's drive letters or private scripts.
+The repository is the canonical source for the complete workflow and for the Literature Retrieval Skill. **`02vault/` is the core: one authoritative Analytical Note per paper, updated in place.** `03fulltext/` preserves source material, `01knowledge/` holds derived synthesis, and optional `04resources/` provides concise research support. No tool requires the author's drive letters or private scripts.
 
 This fork reuses validated **llm-for-zotero parsing caches** before a new MinerU conversion, then publishes validated **Obsidian Analytical Notes as native Zotero child notes**. Open the child note directly in Zotero; Obsidian remains the authoritative editable source.
 
@@ -92,10 +92,12 @@ Copy [`config.example.toml`](config.example.toml) or let the initializer create 
 vault_root = "E:/ResearchVault"
 zotero_data_dir = "C:/Users/alex/Zotero"
 mineru_executable = "C:/Tools/MinerU/mineru.exe"
-archive_root = "E:/ResearchVault/_staging/mineru"
+archive_root = "E:/ResearchWork/mineru"
 ```
 
 Any value can be overridden per process with `RESEARCHVAULT_ROOT`, `ZOTERO_DATA_DIR`, `MINERU_EXECUTABLE`, or `RESEARCHVAULT_ARCHIVE_ROOT`. `RESEARCHVAULT_CONFIG` selects another TOML config file. CLI flags override configuration where offered. Do not commit your local `config.toml`.
+
+Conversion staging belongs outside the Vault. `prepare_fulltext.py` requires a configured Vault and rejects overlapping staging paths; the direct MinerU runner applies the same check when `vault_root` is configured. It can still be used independently without a configured Vault. Neither tool creates formal reading notes or puts processing files into `04resources`.
 
 ## Canonical Vault layout
 
@@ -108,15 +110,20 @@ Any value can be overridden per process with `RESEARCHVAULT_ROOT`, `ZOTERO_DATA_
 │   └── .meta/                 # claims and gaps; machine metadata only
 ├── 02vault/
 │   ├── _index/                 # four literature indexes
-│   └── <collection>/<paper>.md
+│   └── <collection>/<paper>.md # core: one current Analytical Note per paper
 ├── 03fulltext/
-│   └── <collection>/<zotero_key>.md
+│   └── <collection>/           # fulltext, images, and sources/ PDFs when needed
+├── 04resources/                # optional: resource navigation, plans, reproduction summaries
 └── 模板/
     ├── 论文精读模板.md
     └── 知识库模板/             # six canonical Knowledge templates
 ```
 
 New Analytical Notes go only to `02vault/`; new Fulltext goes only to `03fulltext/`. Obsidian links use `/` and paths relative to the Vault root. Historical `note/`, `论文库/`, `fulltext/`, `knowledge/`, and root-level indexes are migration inputs, not new-write destinations.
+
+`04resources` stays small: maintain one current page for each needed resource, research plan or reproduction project. Normal paper ingestion does not create an extra resource page. PDFs, snapshots, scripts, conversion output, detailed run logs, maintenance audits and dated duplicate notes do not belong there. Use an external work directory for process material; existing `.reproduction` workspaces and defined `.meta` records retain their roles. The initializer does not create optional resource scaffolding.
+
+Normal literature retrieval starts from `02vault/_index` and Analytical Notes, including broad synthesis questions; Knowledge may then help connect the identified papers. See the shared [directory responsibilities and migration rules](skills/research-vault-ingest-orchestrator/references/system-architecture.md) before choosing output paths. Moving an old linked PDF requires repairing and verifying the existing Zotero attachment path, not merely moving the file.
 
 ## Quick start
 
@@ -145,7 +152,7 @@ Typical use: add/read/annotate a paper in Zotero with llm-for-zotero, then ask t
 ### Direct MinerU conversion (existing fallback)
 
 ```powershell
-python tools/run_mineru_production.py --input "E:\Papers\paper.pdf" --output "E:\ResearchVault\_staging\mineru\ABCD1234-run1"
+python tools/run_mineru_production.py --input "E:\Papers\paper.pdf" --output "E:\ResearchWork\mineru\ABCD1234-run1"
 ```
 
 The output directory must not already exist. The runner preserves the source PDF, writes a hashed working copy, logs the MinerU command, enforces a timeout, and reports success only when MinerU exits cleanly and produces non-empty Markdown. It does not promote output into the Vault; inspect it and use the Fulltext Archiver Skill to create a canonical `03fulltext/...` file. MinerU's CLI must be installed separately. Conversion should work on Windows, macOS or Linux when the selected MinerU executable supports that platform. On Windows, keep the MinerU executable and staging path accessible to the current account; if a specific MinerU build cannot handle non-ASCII paths, choose an ASCII-only `archive_root`.
@@ -163,7 +170,7 @@ Both validators are read-only and accept any Vault root. The Knowledge validator
 
 The repository's Skills guide the agent through paper-level ingestion, analysis, Knowledge decisions, and retrieval. These stages are not one undocumented all-in-one CLI: use the installed Skills from a Codex/compatible agent. A minimal run is: fetch one Zotero parent item → archive/convert its PDF when needed → write its Note from the bundled template → decide whether Knowledge merits an update → run both validators. The Retrieval Skill is Note-first and follows selected evidence through Fulltext to the original Zotero PDF when needed.
 
-Install the standalone Retrieval Skill from [Research-Vault-Literature-Retrieval](https://github.com/cheneternity/Research-Vault-Literature-Retrieval). Its published Skill files mirror the canonical implementation at `skills/research-vault-literature-retrieval/` in this repository; the mirror includes a synchronization check and must be updated with the canonical source.
+This fork maintains its Retrieval Skill at `skills/research-vault-literature-retrieval/`; install that version for this workflow's Note-first rules. The [upstream standalone Retrieval project](https://github.com/cheneternity/Research-Vault-Literature-Retrieval) is independently maintained and is not a synchronized release of this fork. The bundled Retrieval Skill can also be installed by itself; it does not require a sibling orchestrator Skill.
 
 ## Migration from older Vault layouts
 
@@ -196,3 +203,5 @@ The validators and retrieval instructions can read historical `fulltext/` links 
 ## Tests and CI
 
 Run the dependency-free release smoke tests with `python -m unittest discover -s tests -v`. GitHub Actions runs those tests and Python syntax compilation without requiring a live Zotero profile, MinerU installation, PDF, or private Vault.
+
+If maintaining a separate Retrieval mirror for this fork, set repository variable `RETRIEVAL_MIRROR_REPOSITORY` to its `owner/repository` and optionally `RETRIEVAL_MIRROR_REF` (default `main`). CI then checks out that explicit release and verifies the three published Skill files byte-for-byte. Without a configured mirror, only that optional comparison is skipped; the workflow tests still run. Locally, set `RETRIEVAL_REPO` to a mirror checkout to perform the same comparison. CI does not assume that an unrelated upstream repository has this fork's changes or branch names.

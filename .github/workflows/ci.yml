@@ -10,11 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - name: Check out configured Retrieval mirror
+        if: ${{ vars.RETRIEVAL_MIRROR_REPOSITORY != '' }}
+        uses: actions/checkout@v4
         with:
-          repository: cheneternity/Research-Vault-Literature-Retrieval
+          repository: ${{ vars.RETRIEVAL_MIRROR_REPOSITORY }}
           path: retrieval
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ vars.RETRIEVAL_MIRROR_REF || 'main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
