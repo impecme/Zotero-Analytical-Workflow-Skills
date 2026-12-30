@@ -10,6 +10,8 @@ The repository is the canonical source for the complete workflow and for the Lit
 
 This fork reuses validated **llm-for-zotero parsing caches** before a new MinerU conversion, then publishes validated **Obsidian Analytical Notes as native Zotero child notes**. Open the child note directly in Zotero; Obsidian remains the authoritative editable source.
 
+In Vaults with a topic hierarchy, the Skills also [classify papers and maintain indexes](#automatic-literature-classification-and-index-maintenance) during ingestion.
+
 ## Native Analytical Notes in Zotero
 
 `tools/sync_analytical_note.py` converts Markdown headings, lists, tables, links and LaTeX math into Zotero note HTML. Each generated note includes an Obsidian source link. Repeated runs update the same child note, while edits made directly in Zotero trigger conflict protection rather than being silently overwritten.
@@ -18,9 +20,37 @@ After native-note verification, the helper moves its old tagged Markdown link at
 
 See the [native-note sync stage](skills/research-vault-ingest-orchestrator/references/zotero-note-sync.md) for dependencies, existing authorization, migration, rendering checks and explicit conflict resolution. The helper supports Zotero Desktop's local user library. Missing authorization leaves a retryable sync state, without repeating fulltext conversion or reading. Local publication does not by itself prove account/cloud synchronization.
 
+## Automatic literature classification and index maintenance
+
+During single-paper and batch ingestion, the agent reads the validated Analytical Note and selects **one topic and subtopic pair** plus **one or more research methods**. It uses the paper's research question, contributions and experiments to choose from the Vault's existing categories. If no category fits, the agent flags the paper for review and suggests a category.
+
+For example, a paper on whole-model decoding can appear under both agent iteration and kernel fusion while keeping a single note:
+
+```yaml
+tags:
+  - 文献主题/推理与解码/全模型融合
+  - 研究方法/智能体迭代
+  - 研究方法/分块与融合
+```
+
+The [classification helper](skills/research-vault-ingest-orchestrator/scripts/classify_note.py) applies the agent's choices to the note's YAML tags and updates the following Markdown pages. You can browse them without Dataview.
+
+| Vault page | What changes |
+| --- | --- |
+| `02vault/_index/研究主题索引.md` | Adds the paper under its subtopic and updates topic counts. |
+| `02vault/_index/研究方法索引.md` | Links the same note under each selected method, grouped by topic. |
+| `02vault/_index/文献索引.md` | Updates the year list, year navigation and total paper count. |
+| `欢迎.md` | Refreshes the topic counts on the Vault home page. |
+
+**When it runs.** The Skills run this step after validating the note and fulltext, before Knowledge updates and native Zotero sync. Reprocessing the same paper fills missing entries without duplicating links or moving files. The agent runs a read-only `--check` and expects `changed: 0` before continuing. Conflicting classifications require review.
+
+**Vault setup.** This feature requires the existing classified page layout above. Topic headings (`##`) and subtopic headings (`###`) define the topic hierarchy. Method headings (`##`) define the method vocabulary. The example Vault uses 7 topics, 19 subtopics and 12 methods. These counts can vary by Vault. `init_vault.py` creates the index directory but does not populate these pages. Vaults without this classification scheme keep their existing workflow.
+
+See the [classification guide](skills/research-vault-ingest-orchestrator/references/classification.md) for selection rules, a command example and verification steps.
+
 ## Requirements
 
-- Python 3.11 or newer. The native-note helper additionally requires PyYAML, markdown-it-py and mdit-py-plugins (`python -m pip install PyYAML markdown-it-py mdit-py-plugins`); the other bundled tools use the Python standard library.
+- Python 3.11 or newer. Classification requires PyYAML (`python -m pip install PyYAML`). For native-note sync, install all three dependencies with `python -m pip install PyYAML markdown-it-py mdit-py-plugins`.
 - Zotero Desktop if reading the local Zotero database or attachments.
 - MinerU is optional; install it separately if PDF conversion is required. The conversion runner accepts the executable path in configuration.
 - Obsidian is optional for editing and navigating Markdown. Dataview is optional for users whose own index pages use Dataview.
@@ -109,7 +139,7 @@ Conversion staging belongs outside the Vault. `prepare_fulltext.py` requires a c
 │   ├── _index/
 │   └── .meta/                 # claims and gaps; machine metadata only
 ├── 02vault/
-│   ├── _index/                 # four literature indexes
+│   ├── _index/                 # literature indexes
 │   └── <collection>/<paper>.md # core: one current Analytical Note per paper
 ├── 03fulltext/
 │   └── <collection>/           # fulltext, images, and sources/ PDFs when needed
@@ -168,7 +198,7 @@ Both validators are read-only and accept any Vault root. The Knowledge validator
 
 ### Agent Skills workflow
 
-The repository's Skills guide the agent through paper-level ingestion, analysis, Knowledge decisions, and retrieval. These stages are not one undocumented all-in-one CLI: use the installed Skills from a Codex/compatible agent. A minimal run is: fetch one Zotero parent item → archive/convert its PDF when needed → write its Note from the bundled template → decide whether Knowledge merits an update → run both validators. The Retrieval Skill is Note-first and follows selected evidence through Fulltext to the original Zotero PDF when needed.
+The repository's Skills guide the agent through paper-level ingestion, analysis, Knowledge decisions, and retrieval. These stages are not one undocumented all-in-one CLI: use the installed Skills from a Codex/compatible agent. A minimal run is: fetch one Zotero parent item → archive/convert its PDF when needed → write its Note from the bundled template → validate the note and fulltext → classify and verify indexes where enabled → decide whether Knowledge merits an update → run both validators. The Retrieval Skill is Note-first and follows selected evidence through Fulltext to the original Zotero PDF when needed.
 
 This fork maintains its Retrieval Skill at `skills/research-vault-literature-retrieval/`; install that version for this workflow's Note-first rules. The [upstream standalone Retrieval project](https://github.com/cheneternity/Research-Vault-Literature-Retrieval) is independently maintained and is not a synchronized release of this fork. The bundled Retrieval Skill can also be installed by itself; it does not require a sibling orchestrator Skill.
 
