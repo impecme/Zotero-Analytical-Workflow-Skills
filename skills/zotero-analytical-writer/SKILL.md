@@ -5,6 +5,10 @@ description: "使用 Zotero metadata、批注和可访问的全文证据，按�
 
 # Zotero Analytical Writer
 
+## 自动分类与索引（入库必做）
+
+新建、重读或断点续传时，按[精读分类与增量索引](../research-vault-ingest-orchestrator/references/classification.md)执行。采用分层分类的库在主稿与全文配对通过后、知识更新和 Zotero 原生同步前，由助手依据论文内容自动选一个主题小类和至少一种研究方法，逐篇串行运行 classify_note.py 并以 --check 复验。同步三份静态索引及欢迎页计数，不重复追加。已有完整条目只需核验，缺项仅补缺项。分类和索引通过是本库 COMPLETE 与 ALREADY_COMPLETE 的必要条件，优先于下文通用索引和跳过规则。只读状态检查不触发写入。
+
 ## 目录职责
 
 每个 `zotero_key` 只维护一份 `02vault` 精读主稿，重读与补充原位更新，不另建日期版、Paper Card 或 `04resources` 精读副本。Zotero 受管原生子笔记是该主稿的单向阅读镜像。

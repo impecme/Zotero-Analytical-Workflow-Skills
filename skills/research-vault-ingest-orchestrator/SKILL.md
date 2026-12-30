@@ -5,6 +5,10 @@ description: "Orchestrate the verified ResearchVault single-paper ingest workflo
 
 # ResearchVault Ingest Orchestrator
 
+## 自动分类与索引（入库必做）
+
+新建、重读或断点续传时，按[精读分类与增量索引](references/classification.md)执行。采用分层分类的库在主稿与全文配对通过后、知识更新和 Zotero 原生同步前，由助手依据论文内容自动选一个主题小类和至少一种研究方法，逐篇串行运行 classify_note.py 并以 --check 复验。同步三份静态索引及欢迎页计数，不重复追加。已有完整条目只需核验，缺项仅补缺项。分类和索引通过是本库 COMPLETE 与 ALREADY_COMPLETE 的必要条件，优先于下文通用索引和跳过规则。只读状态检查不触发写入。
+
 ## 目录职责
 
 以 `02vault` 中按 `zotero_key` 唯一识别的精读主稿为核心；正常入库或重读只更新该主稿，不在 `04resources` 新建副本或批次报告。非论文资源不进入论文入库完成度统计，不为其生成论文全文或精读空壳。
@@ -44,6 +48,7 @@ SPECIFIED PAPER
   -> FULLTEXT GATE
   -> ANALYTICAL NOTE GATE
   -> NOTE/FULLTEXT PAIR VALIDATION
+  -> CLASSIFICATION AND INDEX CHECK (classified Vault)
   -> KNOWLEDGE INGEST DECISION
   -> KNOWLEDGE UPDATE OR NO_KNOWLEDGE_CHANGE
   -> ZOTERO NATIVE ANALYTICAL NOTE SYNC

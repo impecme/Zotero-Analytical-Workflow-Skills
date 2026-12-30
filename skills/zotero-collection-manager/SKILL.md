@@ -5,6 +5,10 @@ description: "按 Zotero Collection 增量调度 Fetcher、Fulltext Archiver、A
 
 # Zotero Collection Manager
 
+## 自动分类与索引（入库必做）
+
+新建、重读或断点续传时，按[精读分类与增量索引](../research-vault-ingest-orchestrator/references/classification.md)执行。采用分层分类的库在主稿与全文配对通过后、知识更新和 Zotero 原生同步前，由助手依据论文内容自动选一个主题小类和至少一种研究方法，逐篇串行运行 classify_note.py 并以 --check 复验。同步三份静态索引及欢迎页计数，不重复追加。已有完整条目只需核验，缺项仅补缺项。分类和索引通过是本库 COMPLETE 与 ALREADY_COMPLETE 的必要条件，优先于下文通用索引和跳过规则。只读状态检查不触发写入。
+
 ## 目录职责
 
 批次以每篇唯一的 `02vault` 精读主稿及其原文关联判定状态，不以资源页或复现摘要代替精读。正常批次不在 `04resources` 创建报告、日期副本或第二份精读；过程材料沿用下述工作区规则。
@@ -27,6 +31,8 @@ Fulltext Archiver
 Analytical Writer
   ↓
 Link Validation
+  ↓
+Classification and Index Check (classified Vault)
   ↓
 Zotero Native Note Sync
   ↓
